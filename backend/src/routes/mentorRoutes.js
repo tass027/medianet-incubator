@@ -1,6 +1,7 @@
 const express = require('express');
 const router  = express.Router();
 const ctrl    = require('../controllers/mentorController');
+const sessionCtrl = require('../controllers/sessionController');
 const {
   protect,
   requireMentor,
@@ -19,6 +20,10 @@ router.get   ('/sessions',     ctrl.getMySessions);
 router.post  ('/sessions',     ctrl.createSession);
 router.put   ('/sessions/:id', ctrl.updateSession);
 router.delete('/sessions/:id', ctrl.deleteSession);
+
+// Réponse à une session proposée par l'admin (liens de l'e-mail)
+router.get  ('/sessions/:id/invitation', sessionCtrl.getInvitation);
+router.patch('/sessions/:id/decision',   sessionCtrl.mentorDecision);
 
 // ─── Feedback ────────────────────────────────────────────────────────────────
 router.get ('/feedback',            ctrl.getAllFeedback);

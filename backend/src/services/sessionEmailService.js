@@ -42,6 +42,9 @@ function buildHtml({
   notes,
   customMessage,
   calendarUrl,
+  time,
+  acceptUrl,
+  declineUrl,
 }) {
   const year = new Date().getFullYear();
 
@@ -117,7 +120,7 @@ function buildHtml({
                           <p style="margin:0;color:#64748b;font-size:13px;font-weight:600;">Heure</p>
                         </td>
                         <td style="padding:7px 0;vertical-align:top;">
-                          <p style="margin:0;color:#0f172a;font-size:13px;">${fmtTime(date)}</p>
+                          <p style="margin:0;color:#0f172a;font-size:13px;">${time || fmtTime(date)}</p>
                         </td>
                       </tr>
 
@@ -193,8 +196,27 @@ function buildHtml({
                      style="border-left:3px solid #1d4ed8;background-color:#eff6ff;border-radius:0 4px 4px 0;margin-bottom:28px;">
                 <tr>
                   <td style="padding:14px 18px;">
-                    <p style="margin:0 0 4px;color:#1e40af;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">Message du mentor</p>
+                    <p style="margin:0 0 4px;color:#1e40af;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">${acceptUrl ? 'Message' : 'Message du mentor'}</p>
                     <p style="margin:0;color:#1e3a8a;font-size:13px;line-height:1.7;">${customMessage}</p>
+                  </td>
+                </tr>
+              </table>
+              ` : ''}
+
+              <!-- Reponse du mentor -->
+              ${acceptUrl && declineUrl ? `
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:18px;">
+                <tr>
+                  <td align="center">
+                    <p style="margin:0 0 14px;color:#0f172a;font-size:14px;font-weight:600;">Pouvez-vous assurer cette session ?</p>
+                    <a href="${acceptUrl}"
+                       style="display:inline-block;background-color:#059669;color:#ffffff;font-size:13px;font-weight:600;padding:11px 24px;border-radius:5px;text-decoration:none;margin:0 6px 10px;">
+                      Accepter
+                    </a>
+                    <a href="${declineUrl}"
+                       style="display:inline-block;background-color:#ffffff;color:#dc2626;font-size:13px;font-weight:600;padding:10px 24px;border-radius:5px;text-decoration:none;border:1.5px solid #dc2626;margin:0 6px 10px;">
+                      Decliner
+                    </a>
                   </td>
                 </tr>
               </table>
@@ -261,6 +283,7 @@ async function sendSessionEmails({
   startup,
   notifyAdmin,
   notifyStartup,
+  notifyMentor,
   emailMessage,
   // Override recipient for testing
   testEmail,
@@ -305,6 +328,7 @@ async function sendSessionEmails({
     notes:         session.notes       || null,
     customMessage: emailMessage        || null,
     calendarUrl,
+    time:          session.time        || null,
   };
 
   const promises = [];
@@ -343,6 +367,27 @@ async function sendSessionEmails({
       );
     } else {
       console.warn('[SessionEmail] Email fondateur introuvable pour:', startupName);
+    }
+  }
+
+  if (notifyMentor) {
+    const mentorTo = testEmail || mentor?.email;
+    if (mentorTo) {
+      promises.push(
+        mailer.sendMail({
+          from:    FROM,
+          to:      mentorTo,
+          subject: `Invitation a une session de mentorat - ${startupName} : ${session.topic}`,
+          html:    buildHtml({
+            recipientName: mentorName,
+            ...commonPayload,
+            acceptUrl:  session.acceptUrl,
+            declineUrl: session.declineUrl,
+          }),
+        }).catch((err) => console.error('[SessionEmail] Mentor failed:', err.message))
+      );
+    } else {
+      console.warn('[SessionEmail] Email mentor introuvable pour:', mentorName);
     }
   }
 

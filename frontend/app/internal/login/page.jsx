@@ -44,7 +44,10 @@ export default function InternalLoginPage() {
         return;
       }
 
-      router.push(INTERNAL_ROLES[userRole]);
+      // Un mentor venu d'un e-mail revient à sa session. Seule cette adresse est permise.
+      const next = new URLSearchParams(window.location.search).get('next') || '';
+      const isSessionLink = /^\/mentor\/sessions\/[0-9a-f]{24}\/(accept|decline)$/.test(next);
+      router.push(userRole === 'mentor' && isSessionLink ? next : INTERNAL_ROLES[userRole]);
     } catch (err) {
       setError(typeof err === 'string' ? err : 'Identifiants incorrects ou accès non autorisé.');
       setLoading(false);

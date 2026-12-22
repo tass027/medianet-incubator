@@ -1,4 +1,5 @@
 // src/controllers/sessionController.js
+const mongoose     = require('mongoose');
 const Session      = require('../models/Session');
 const User         = require('../models/User');
 const Application  = require('../models/Application');
@@ -107,8 +108,9 @@ exports.createMentoring = async (req, res) => {
 
     const startupName  = resolveStartupName(startup);
     const founderEmail = startup?.team?.founderEmail || startup?.email || null;
-    const acceptUrl    = `${process.env.FRONTEND_URL}/mentor/sessions/${session._id}/accept`;
-    const declineUrl   = `${process.env.FRONTEND_URL}/mentor/sessions/${session._id}/decline`;
+    const siteUrl      = process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:3000';
+    const acceptUrl    = `${siteUrl}/mentor/sessions/${session._id}/accept`;
+    const declineUrl   = `${siteUrl}/mentor/sessions/${session._id}/decline`;
 
     // ── Emails (non-blocking) ─────────────────────────────────────────────────
     sendSessionEmails({
@@ -131,10 +133,10 @@ exports.createMentoring = async (req, res) => {
       await notificationService.create({
         recipientId:   mentor._id,
         recipientRole: 'mentor',
-        type:          'mentoring_request',
+        type:          'session_pending',
         title:         'Invitation — Session de mentorat',
         body:          `Vous êtes invité(e) à accompagner ${startupName} : "${rest.title}"`,
-        link:          `/dashboard/mentor/sessions`,
+        link:          `/mentor/sessions/${session._id}/accept`,
         data:          { sessionId: session._id, startupName },
       });
     }
@@ -165,41 +167,94 @@ exports.createMentoring = async (req, res) => {
 
 // ─── MENTOR DECISION ─────────────────────────────────────────────────────────
 
+// Un mentor répond une seule fois, et seulement à une session encore prévue
+const AWAITING_ANSWER = {
+  mentorStatus: { $in: ['pending', 'rescheduled'] },
+  status:       { $nin: ['done', 'cancelled'] },
+};
+
 exports.mentorDecision = async (req, res) => {
   try {
-    const { decision, note } = req.body;
+    const { decision, note } = req.body || {};
     if (!['accepted', 'declined', 'rescheduled'].includes(decision))
       return res.status(400).json({ success: false, message: 'Décision invalide.' });
+    if (!mongoose.isValidObjectId(req.params.id))
+      return res.status(404).json({ success: false, message: 'Session introuvable.' });
 
     const newStatus = decision === 'accepted' ? 'upcoming' : decision === 'declined' ? 'cancelled' : 'pending';
 
-    const session = await Session.findByIdAndUpdate(req.params.id, {
+    // Un mentor ne peut répondre qu'à ses propres sessions
+    const isMentor = req.user.role === 'mentor';
+    const own      = isMentor ? { _id: req.params.id, mentorId: req.user._id } : { _id: req.params.id };
+    const filter   = isMentor ? { ...own, ...AWAITING_ANSWER } : own;
+
+    const session = await Session.findOneAndUpdate(filter, {
       mentorStatus: decision, mentorDecisionAt: new Date(),
-      mentorDecisionNote: note || '', status: newStatus,
+      mentorDecisionNote: String(note || '').slice(0, 1000), status: newStatus,
     }, { new: true })
       .populate('mentorId',  'name email')
       .populate('startupId', 'project team applicant')
       .lean();
 
-    if (!session) return res.status(404).json({ success: false, message: 'Session introuvable.' });
-
-    // Notify startup
-    if (session.startupId?.applicant) {
-      const label = decision === 'accepted' ? 'accepté' : decision === 'declined' ? 'décliné' : 'proposé un autre créneau pour';
-      await notificationService.create({
-        recipientId:   session.startupId.applicant,
-        recipientRole: 'startup',
-        type:          'mentor_decision',
-        title:         `Session ${decision === 'accepted' ? 'confirmée' : 'mise à jour'}`,
-        body:          `${session.mentorId?.name || 'Le mentor'} a ${label} la session "${session.title}".`,
-        link:          `/dashboard/startup/status`,
-        data:          { sessionId: session._id, decision },
-      });
+    if (!session) {
+      if (await Session.exists(own))
+        return res.status(409).json({ success: false, message: 'Une réponse a déjà été donnée pour cette session.' });
+      return res.status(404).json({ success: false, message: 'Session introuvable.' });
     }
 
-    res.json({ success: true, data: session });
+    // Prévenir la startup et l'admin qui a créé la session
+    const label = decision === 'accepted' ? 'accepté' : decision === 'declined' ? 'décliné' : 'proposé un autre créneau pour';
+    const notif = {
+      type:  decision === 'accepted' ? 'mentor_accepted' : decision === 'declined' ? 'mentor_declined' : 'session_pending',
+      title: `Session ${decision === 'accepted' ? 'confirmée' : decision === 'declined' ? 'déclinée' : 'mise à jour'}`,
+      body:  `${session.mentorId?.name || 'Le mentor'} a ${label} la session "${session.title}".`,
+      data:  { sessionId: session._id, decision },
+    };
+    const recipients = [
+      session.startupId?.applicant && { recipientId: session.startupId.applicant, recipientRole: 'startup', link: '/dashboard/startup/status' },
+      isMentor && session.createdBy && { recipientId: session.createdBy, recipientRole: 'admin', link: '#' },
+    ].filter(Boolean);
+    // La réponse est déjà enregistrée : une notification en échec ne doit pas l'annuler
+    await Promise.all(recipients.map(to =>
+      notificationService.create({ ...notif, ...to })
+        .catch(e => console.error('[sessions.mentorDecision] notification:', e.message))
+    ));
+
+    res.json({ success: true, data: { _id: session._id, mentorStatus: session.mentorStatus, status: session.status } });
   } catch (err) {
     console.error('[sessions.mentorDecision]', err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// ─── GET INVITATION (page ouverte depuis l'e-mail) ────────────────────────────
+
+exports.getInvitation = async (req, res) => {
+  try {
+    const session = mongoose.isValidObjectId(req.params.id) &&
+      await Session.findOne({ _id: req.params.id, mentorId: req.user._id })
+        .populate('startupId', 'project team startupName name').lean();
+    if (!session) return res.status(404).json({ success: false, message: 'Session introuvable.' });
+
+    res.json({
+      success: true,
+      data: {
+        _id:          session._id,
+        title:        session.title,
+        date:         session.date,
+        time:         session.time,
+        duration:     session.duration,
+        isOnline:     session.isOnline,
+        location:     session.location,
+        note:         session.mentorNote,
+        startupName:  resolveStartupName(session.startupId),
+        mentorStatus: session.mentorStatus,
+        canAnswer:    ['pending', 'rescheduled'].includes(session.mentorStatus) &&
+                      !['done', 'cancelled'].includes(session.status),
+      },
+    });
+  } catch (err) {
+    console.error('[sessions.getInvitation]', err);
     res.status(500).json({ success: false, message: err.message });
   }
 };
