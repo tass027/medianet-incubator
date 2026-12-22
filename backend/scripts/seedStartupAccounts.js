@@ -76,7 +76,7 @@ const STARTUPS = [
       summary: 'Solution de paiement mobile bien positionnée sur le marché tunisien.',
       strengths: ['Forte demande marché', 'Intégration banques locales'],
       weaknesses: ['Compétition régionale forte', 'Modèle de revenus à affiner'],
-      generatedAt: new Date('2026-02-10'), model: 'claude-sonnet-4-20250514',
+      generatedAt: new Date('2026-02-10'), model: 'mistral',
     },
     documents: ['business_plan.pdf', 'pitch_deck.pptx'],
     formResponses: {
@@ -113,7 +113,7 @@ const STARTUPS = [
       summary: 'Plateforme télémédicine leader en Afrique du Nord avec forte traction.',
       strengths: ['Traction exceptionnelle', 'Équipe médicale qualifiée', 'Marché porteur'],
       weaknesses: ['Régulation santé complexe', 'Besoin de capitaux importants'],
-      generatedAt: new Date('2026-02-15'), model: 'claude-sonnet-4-20250514',
+      generatedAt: new Date('2026-02-15'), model: 'mistral',
     },
     documents: ['business_plan.pdf', 'pitch_deck.pptx', 'financials.xlsx'],
     formResponses: {
@@ -151,7 +151,7 @@ const STARTUPS = [
       summary: 'Solution IoT agricole prometteuse sur un marché sous-équipé.',
       strengths: ['Problème réel et urgent', 'Technologie différenciante'],
       weaknesses: ['Traction encore faible', 'Coût hardware élevé'],
-      generatedAt: new Date('2026-02-20'), model: 'claude-sonnet-4-20250514',
+      generatedAt: new Date('2026-02-20'), model: 'mistral',
     },
     documents: ['business_plan.pdf'],
     formResponses: {
@@ -188,7 +188,7 @@ const STARTUPS = [
       summary: 'Plateforme EdTech adaptative avec un bon potentiel sur le marché tunisien.',
       strengths: ['IA pédagogique différenciante', 'Besoin fort post-COVID'],
       weaknesses: ['Croissance modérée', 'Conformité curriculum complexe'],
-      generatedAt: new Date('2026-01-05'), model: 'claude-sonnet-4-20250514',
+      generatedAt: new Date('2026-01-05'), model: 'mistral',
     },
     documents: ['business_plan.pdf', 'pitch_deck.pptx'],
     formResponses: {
@@ -225,7 +225,7 @@ const STARTUPS = [
       summary: 'Solution CleanTech bien positionnée sur la transition énergétique tunisienne.',
       strengths: ['Subventions gouvernementales disponibles', 'Marché résidentiel croissant'],
       weaknesses: ['Équipe technique à renforcer', 'Capital intensif'],
-      generatedAt: new Date('2026-02-25'), model: 'claude-sonnet-4-20250514',
+      generatedAt: new Date('2026-02-25'), model: 'mistral',
     },
     documents: ['business_plan.pdf', 'technical_specs.pdf'],
     formResponses: {
@@ -262,7 +262,7 @@ const STARTUPS = [
       summary: 'Leader logistique MENA avec traction solide et équipe expérimentée.',
       strengths: ['Forte traction', 'Équipe ops expérimentée', 'MRR élevé'],
       weaknesses: ['Expansion internationale coûteuse'],
-      generatedAt: new Date('2025-08-15'), model: 'claude-sonnet-4-20250514',
+      generatedAt: new Date('2025-08-15'), model: 'mistral',
     },
     documents: ['business_plan.pdf', 'financials.xlsx', 'pitch_deck.pptx'],
     formResponses: {

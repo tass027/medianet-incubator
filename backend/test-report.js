@@ -1,3 +1,4 @@
+// Usage : TEST_TOKEN=<access token admin> node test-report.js
 const https = require('http');
 const data = JSON.stringify({
   applicationId: '69f3d92f58178a434fd83b82',
@@ -11,7 +12,7 @@ const options = {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
-    'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5ZjNiZDY1YThiNDcwZjIwMWI2MGVkYSIsImlhdCI6MTc3ODc0NjY2NSwiZXhwIjoxNzc4NzUwMjY1fQ.05d9oy2QqKQffS5N_exozVEW6fvt6uBZsA0fEE-m9rI',
+    'Authorization': `Bearer ${process.env.TEST_TOKEN}`,
     'Content-Length': Buffer.byteLength(data)
   }
 };

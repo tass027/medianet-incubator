@@ -444,9 +444,9 @@ function NotificationPanel({ onClose }) {
 
 // ─── MAIN LAYOUT ──────────────────────────────────────────────────────────────
 export default function DashboardLayout({ children }) {
-  const { user }        = useSelector((state) => state.auth);
+  const { user }        = useSelector((state: any) => state.auth);
   const { t, language } = useTranslation();
-  const dispatch        = useDispatch();
+  const dispatch        = useDispatch<any>();
   const router          = useRouter();
   const pathname        = usePathname();
 
@@ -468,7 +468,7 @@ export default function DashboardLayout({ children }) {
   }, []);
 
   useEffect(() => {
-    if (user?._id) window.__notifUserId = user._id;
+    if (user?._id) (window as any).__notifUserId = user._id;
   }, [user?._id]);
 
   useEffect(() => {
@@ -493,7 +493,7 @@ export default function DashboardLayout({ children }) {
   }, [showNotifications]);
 
   const handleLogout = async () => {
-    try { await dispatch(logout()).unwrap(); } catch {}
+    try { await dispatch((logout as any)()).unwrap(); } catch {}
     finally { router.push('/login'); }
   };
 
@@ -657,7 +657,7 @@ export default function DashboardLayout({ children }) {
               </button>
               <Link href="/" className="flex items-center gap-3">
                 <div className="hidden sm:block">
-                  <img src="/logos/medianet incubater logo.png" alt="Medianet Incubator" className="h-24 w-auto object-contain" onError={(e) => { e.target.style.display = 'none'; }} />
+                  <img src="/logos/medianet incubater logo.png" alt="Medianet Incubator" className="h-24 w-auto object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                 </div>
               </Link>
             </div>
@@ -782,7 +782,7 @@ export default function DashboardLayout({ children }) {
             <div className="h-full px-4 py-6 overflow-y-auto">
               <div className="mb-8 p-4 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-800 dark:to-gray-700 rounded-2xl border border-blue-100 dark:border-gray-700">
                 <div className="mb-3">
-                  <img src="/logos/medianet incubater logo.png" alt="Medianet Incubator" className="h-24 w-auto object-contain" onError={(e) => { e.target.style.display = 'none'; }} />
+                  <img src="/logos/medianet incubater logo.png" alt="Medianet Incubator" className="h-24 w-auto object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                 </div>
                 {effectiveRole === 'jury' && (
                   <div className="flex items-center gap-1.5">

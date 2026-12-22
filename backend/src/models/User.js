@@ -46,7 +46,7 @@ const ApplicationSchema = new mongoose.Schema({
     strengths:   [String],
     weaknesses:  [String],
     generatedAt: Date,
-    model:       { type: String, default: 'claude-sonnet-4-20250514' },
+    model:       { type: String, default: 'mistral' },
   },
   interviews: [{
     scheduledAt: Date,

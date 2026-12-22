@@ -1,19 +1,21 @@
 import type { NextConfig } from "next";
 
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
+
 const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
         source:      '/api/:path*',
-        destination: 'http://localhost:5000/api/:path*',
+        destination: `${API_URL}/api/:path*`,
       },
       {
         source:      '/auth/:path*',
-        destination: 'http://localhost:5000/auth/:path*',
+        destination: `${API_URL}/auth/:path*`,
       },
       {
         source:      '/ai-scoring/:path*',
-        destination: 'http://localhost:5000/ai-scoring/:path*',
+        destination: `${API_URL}/ai-scoring/:path*`,
       },
     ];
   },

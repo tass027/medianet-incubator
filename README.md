@@ -120,7 +120,7 @@ L'architecture est organisée en couches (présentation, métier et API, IA, don
 
 ### Prérequis
 
-- Node.js 18 ou supérieur
+- Node.js 20.19 ou supérieur
 - MongoDB (local ou Atlas)
 - Ollama avec un modèle installé (pour les modules IA)
 
@@ -148,18 +148,23 @@ npm install
 npm run dev
 ```
 
-<!-- À COMPLÉTER : vérifier les noms des scripts (package.json), les ports et créer le fichier .env.example -->
+L'application est sur [http://localhost:3000](http://localhost:3000) et l'API sur [http://localhost:5000](http://localhost:5000). Si l'API est ailleurs, indiquer son adresse dans `frontend/.env.local` avec `NEXT_PUBLIC_API_URL`.
 
 ### Variables d'environnement (backend)
 
 | Variable | Rôle |
 |---|---|
 | `PORT` | Port de l'API |
-| `MONGODB_URI` | Connexion à MongoDB |
-| `JWT_SECRET` | Clé de signature des tokens |
-| `SMTP_*` | Envoi des e-mails (confirmation, invitations, notifications) |
+| `MONGO_URI` | Connexion à MongoDB |
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | Clés de signature des tokens |
+| `COOKIE_SECRET`, `APPROVAL_SECRET` | Clés des cookies et des liens d'approbation |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `ADMIN_EMAIL` | Envoi des e-mails (confirmation, invitations, notifications) |
+| `SMTP_*` | Envoi des e-mails du module matching |
+| `OLLAMA_MODEL` | Modèle utilisé par les modules IA |
 | `OLLAMA_URL` | Adresse du serveur Ollama |
-| `FRONTEND_URL` | URL du frontend (liens des e-mails) |
+| `CLIENT_URL`, `FRONTEND_URL` | URL du frontend (CORS et liens des e-mails) |
+
+La liste complète est dans [`backend/.env.example`](backend/.env.example).
 
 ## Structure du dépôt
 
@@ -192,4 +197,4 @@ Modélisation UML (cas d'utilisation, classes, séquence, activité) et maquette
 
 ## Auteure
 
-**Tasnim Elmehrabi** · [GitHub](https://github.com/tass027) · [LinkedIn](https://www.linkedin.com/in/VOTRE-PROFIL)
+**Tasnim Elmehrabi** · [GitHub](https://github.com/tass027) · [LinkedIn](https://www.linkedin.com/in/tasnim-elmehrabi/)

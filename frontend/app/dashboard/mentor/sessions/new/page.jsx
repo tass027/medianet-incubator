@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import ProtectedRoute from '@/app/components/common/ProtectedRoute';
@@ -94,7 +95,7 @@ function buildGoogleCalendarUrl({ title, dateTime, durationMin, description, loc
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-export default function NewSessionPage() {
+function NewSessionPageContent() {
   const router             = useRouter();
   const searchParams       = useSearchParams();
   const preSelectedStartup = searchParams.get('startupId') || '';
@@ -599,3 +600,12 @@ const STYLES = `
   @keyframes spin { to { transform:rotate(360deg); } }
   .spinner { display:inline-block; width:14px; height:14px; border:2px solid rgba(255,255,255,0.3); border-top-color:#fff; border-radius:50%; animation:spin 0.7s linear infinite; }
 `;
+
+// useSearchParams doit être sous un Suspense pour que le build passe
+export default function NewSessionPage() {
+  return (
+    <Suspense fallback={null}>
+      <NewSessionPageContent />
+    </Suspense>
+  );
+}

@@ -838,7 +838,7 @@ function buildApplication({
         ? ['Traction commerciale à prouver', 'Modèle économique à valider', startup.customers === 0 ? 'Aucun client réel à ce stade' : 'Nombre de clients limité']
         : ['Concurrence internationale à adresser', 'Scalabilité à démontrer'],
       generatedAt: pastDate(rndInt(5, 20)),
-      model: 'claude-sonnet-4-20250514',
+      model: 'mistral',
     },
 
     // ── Réponses formulaire ───────────────────────────────────

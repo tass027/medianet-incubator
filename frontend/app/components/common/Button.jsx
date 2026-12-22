@@ -6,7 +6,7 @@ export default function Button({
   loading = false,
   children,
   className = '',
-  disabled,
+  disabled = false,
   ...props
 }) {
   const baseClasses = 'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2';

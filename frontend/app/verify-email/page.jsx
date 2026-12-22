@@ -24,7 +24,7 @@ function VerifyEmailContent() {
     const verifyEmail = async () => {
       try {
         const response = await fetch(
-          `http://localhost:5000/auth/verify-email?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`
+          `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/auth/verify-email?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`
         );
 
         const data = await response.json();

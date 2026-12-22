@@ -3,6 +3,7 @@
 // /app/dashboard/startup/status/page.jsx
 // Design aligné sur la page candidatures — même UI, même glass-card, sans split-panel
 
+import { Suspense } from 'react';
 import { useState, useEffect } from 'react';
 import ProtectedRoute from '@/app/components/common/ProtectedRoute';
 import DashboardLayout from '@/app/components/layout/DashboardLayout';
@@ -444,7 +445,7 @@ function StatusCard({ app, index }) {
 }
 
 // ── PAGE PRINCIPALE ───────────────────────────────────────────────────────────
-export default function StatusPage() {
+function StatusPageContent() {
   const { accessToken } = useSelector(s => s.auth);
   const searchParams    = useSearchParams();
   const focusedAppId    = searchParams.get('appId');
@@ -703,5 +704,14 @@ export default function StatusPage() {
         </div>
       </DashboardLayout>
     </ProtectedRoute>
+  );
+}
+
+// useSearchParams doit être sous un Suspense pour que le build passe
+export default function StatusPage() {
+  return (
+    <Suspense fallback={null}>
+      <StatusPageContent />
+    </Suspense>
   );
 }

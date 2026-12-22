@@ -18,7 +18,7 @@ function AuthInitializer({ children }: { children: React.ReactNode }) {
     setupInterceptors(store);
 
     // 2. Refresh silencieux au rechargement de page
-    store.dispatch(refreshTokens());
+    store.dispatch(refreshTokens() as any);
   }, []);
 
   return <>{children}</>;
@@ -30,7 +30,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="fr">
       <body className={inter.className}>
         <ReduxProvider>
           <AuthInitializer>

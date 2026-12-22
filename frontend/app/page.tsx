@@ -345,7 +345,7 @@ const HERO_SECTOR_COLOR_DARK: Record<string, { bg: string; icon: string; light: 
   'AI/ML':  { bg: '#500724', icon: '#f472b6', light: '#831843' },
 };
 
-const HERO_SECTOR_ICON: Record<string, JSX.Element> = {
+const HERO_SECTOR_ICON: Record<string, React.ReactElement> = {
   FinTech: (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>

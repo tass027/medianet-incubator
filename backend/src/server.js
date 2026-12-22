@@ -2,7 +2,9 @@ require('dotenv').config();
 const http    = require('http');
 const app     = require('./app');
 const connectDB = require('./config/database');
+const jwt     = require('jsonwebtoken');
 const { Server } = require('socket.io');
+const User    = require('./models/User');
 const notificationService = require('./services/notificationService');
 
 const PORT = process.env.PORT || 5000;
@@ -27,17 +29,28 @@ connectDB().then(() => {
   notificationService.setIo(io);
 
   // ── 4. Gestion des connexions Socket.IO ──────────────────────────────────
-  io.on('connection', (socket) => {
-    const userId = socket.handshake.auth?.userId;
-    const role   = socket.handshake.auth?.role;
-
-    if (!userId) {
-      socket.disconnect(true);
-      return;
+  // L'identité vient du token signé, jamais d'un identifiant envoyé par le client
+  io.use(async (socket, next) => {
+    try {
+      const secret  = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET;
+      const decoded = jwt.verify(socket.handshake.auth?.token, secret);
+      const user    = await User.findById(decoded.id || decoded._id || decoded.userId || decoded.sub)
+        .select('role isActive')
+        .lean();
+      if (!user || user.isActive === false) return next(new Error('Non autorisé'));
+      socket.data.userId = user._id.toString();
+      socket.data.role   = user.role;
+      return next();
+    } catch {
+      return next(new Error('Non autorisé'));
     }
+  });
+
+  io.on('connection', (socket) => {
+    const { userId, role } = socket.data;
 
     // Chaque user rejoint sa room personnelle (userId) + la room de son rôle
-    socket.join(userId.toString());
+    socket.join(userId);
     if (role) socket.join(`role:${role}`); // ex: 'role:admin', 'role:mentor'
 
     console.log(`🔌 [Socket] ${role || 'user'} connecté — room: ${userId}`);

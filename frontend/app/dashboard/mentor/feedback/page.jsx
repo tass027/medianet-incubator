@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import ProtectedRoute from '@/app/components/common/ProtectedRoute';
@@ -56,7 +57,7 @@ const AXES = [
   { key: 'finance', label: 'Finance',  placeholder: 'Revenus, dépenses, runway…' },
 ];
 
-export default function MentorFeedback() {
+function MentorFeedbackContent() {
   const searchParams      = useSearchParams();
   const preselectedId     = searchParams.get('startupId') || null;
 
@@ -368,5 +369,14 @@ export default function MentorFeedback() {
         </div>
       </DashboardLayout>
     </ProtectedRoute>
+  );
+}
+
+// useSearchParams doit être sous un Suspense pour que le build passe
+export default function MentorFeedback() {
+  return (
+    <Suspense fallback={null}>
+      <MentorFeedbackContent />
+    </Suspense>
   );
 }

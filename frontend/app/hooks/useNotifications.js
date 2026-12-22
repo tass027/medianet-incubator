@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { io } from 'socket.io-client';
 import axiosAuth from '@/app/lib/axiosAuth';
+import { store } from '@/app/store/store';
 
 // ═══════════════════════════════════════════════════
 // TYPES
@@ -107,7 +108,8 @@ export function useNotifications({
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
     socketRef.current = io(apiUrl, {
-      auth:                { userId, role: recipientRole },
+      // Fonction : le token à jour est relu à chaque reconnexion
+      auth:                (cb) => cb({ token: store.getState().auth?.accessToken }),
       withCredentials:     true,
       reconnectionAttempts: 5,
       transports:          ['websocket', 'polling'],

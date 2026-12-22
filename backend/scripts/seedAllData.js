@@ -248,7 +248,7 @@ function buildAiScore(startup) {
       ? ['Traction insuffisante', 'Revenu à prouver']
       : ['Concurrence internationale'],
     generatedAt: pastDate(rndInt(10, 40)),
-    model:       'claude-sonnet-4-20250514',
+    model:       'mistral',
   };
 }
 

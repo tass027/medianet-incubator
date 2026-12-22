@@ -91,7 +91,7 @@ const MOCK_PROG = {
 export default function PostulerPage() {
   const params = useParams();
   const router = useRouter();
-  const programId = params.id;
+  const programId = params?.id ?? 'spontane'; // sans id : /postuler/spontane
   const isSpontane = programId === 'spontane';
 
   const [programme, setProgramme] = useState(null);
