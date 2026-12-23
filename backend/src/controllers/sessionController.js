@@ -18,6 +18,24 @@ function resolveStartupName(startup) {
   );
 }
 
+// Prévient le mentor et la startup ; un échec ne doit pas bloquer l'annulation
+async function notifyCancelled(session) {
+  const startup = await Application.findById(session.startupId).select('applicant').lean();
+  const recipients = [
+    session.mentorId   && { recipientId: session.mentorId,  recipientRole: 'mentor',  link: '/dashboard/mentor/dashboard' },
+    startup?.applicant && { recipientId: startup.applicant, recipientRole: 'startup', link: '/dashboard/startup/status' },
+  ].filter(Boolean);
+  await Promise.all(recipients.map(to =>
+    notificationService.create({
+      ...to,
+      type:  'session_cancelled',
+      title: 'Session annulée',
+      body:  `La session "${session.title}" a été annulée par l'incubateur.`,
+      data:  { sessionId: session._id },
+    }).catch(e => console.error('[sessions.update] notification:', e.message))
+  ));
+}
+
 // ─── GET ALL ──────────────────────────────────────────────────────────────────
 
 exports.getAll = async (req, res) => {
@@ -31,7 +49,7 @@ exports.getAll = async (req, res) => {
 
     const sessions = await Session.find(filter)
       .populate('mentorId',         'name email expertise company')
-      .populate('startupId',        'project team programmeName')
+      .populate('startupId',        'project team startupName programmeName')
       .populate('selectedStartups', 'project programmeName')
       .sort({ date: 1 }).lean();
 
@@ -60,10 +78,15 @@ exports.create = async (req, res) => {
 
 exports.update = async (req, res) => {
   try {
-    const session = await Session.findByIdAndUpdate(
-      req.params.id, { $set: req.body }, { new: true, runValidators: true }
+    const before = await Session.findByIdAndUpdate(
+      req.params.id, { $set: req.body }, { runValidators: true }
     ).lean();
-    if (!session) return res.status(404).json({ success: false, message: 'Session introuvable.' });
+    if (!before) return res.status(404).json({ success: false, message: 'Session introuvable.' });
+    const session = await Session.findById(req.params.id).lean();
+
+    if (session.type === 'mentoring' && session.status === 'cancelled' && before.status !== 'cancelled')
+      await notifyCancelled(session);
+
     res.json({ success: true, data: session });
   } catch (err) {
     res.status(400).json({ success: false, message: err.message });
@@ -212,7 +235,7 @@ exports.mentorDecision = async (req, res) => {
     };
     const recipients = [
       session.startupId?.applicant && { recipientId: session.startupId.applicant, recipientRole: 'startup', link: '/dashboard/startup/status' },
-      isMentor && session.createdBy && { recipientId: session.createdBy, recipientRole: 'admin', link: '#' },
+      isMentor && session.createdBy && { recipientId: session.createdBy, recipientRole: 'admin', link: '/dashboard/admin/sessions' },
     ].filter(Boolean);
     // La réponse est déjà enregistrée : une notification en échec ne doit pas l'annuler
     await Promise.all(recipients.map(to =>

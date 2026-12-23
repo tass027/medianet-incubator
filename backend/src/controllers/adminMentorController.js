@@ -42,6 +42,10 @@ exports.getAllMentors = async (req, res) => {
       ...fromUsers.filter((u) => !collectionIds.has(String(u._id))),
     ];
 
+    // Seul un mentor avec un compte peut se connecter et répondre à une session
+    const accountIds = new Set(fromUsers.map((u) => String(u._id)));
+    merged.forEach((m) => { m.hasAccount = accountIds.has(String(m._id)); });
+
     res.json({ success: true, data: merged, count: merged.length });
   } catch (err) {
     serverError(res, err, 'getAllMentors');

@@ -42,7 +42,9 @@ export function resolveRole(role) {
 // ─────────────────────────────────────────────────────────────────────────────
 export default function ProtectedRoute({ children, allowedRoles = [] }) {
   const router = useRouter();
-  const { user, accessToken, isLoading } = useSelector((state) => state.auth);
+  const { user, accessToken, isLoading, isRefreshing } = useSelector((state) => state.auth);
+  // Au rechargement de la page, attendre la reprise de session avant de rediriger
+  const isRestoring = isRefreshing && !user;
 
   const [mounted,    setMounted]    = useState(false);
   const [isChecking, setIsChecking] = useState(true);
@@ -50,7 +52,7 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
   useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
-    if (!mounted || isLoading) return;
+    if (!mounted || isLoading || isRestoring) return;
 
     setIsChecking(false);
 
@@ -68,11 +70,11 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
       const dest = ROLE_DASHBOARD[effectiveRole] ?? '/login';
       router.push(dest);
     }
-  }, [user, accessToken, isLoading, router, allowedRoles, mounted]);
+  }, [user, accessToken, isLoading, isRestoring, router, allowedRoles, mounted]);
 
   if (!mounted) return null;
 
-  if (isLoading || isChecking) {
+  if (isLoading || isRestoring || isChecking) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
         <div className="text-center">

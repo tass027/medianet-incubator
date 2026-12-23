@@ -14,6 +14,7 @@ const NOTIFICATION_TYPES = [
   'mentor_declined',       // mentor a refusé la session
   'mentor_session_created',// mentor a créé une session depuis son espace
   'startup_assigned',      // startup assignée à un mentor
+  'assignment',            // startup mise en relation avec mentors / investisseurs
   'kpi_update_requested',  // mentor demande mise à jour KPIs
   'feedback_requested',    // rapport / feedback post-session demandé
   'form_assigned',         // formulaire envoyé à une startup

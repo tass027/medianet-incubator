@@ -539,6 +539,7 @@ export default function DashboardLayout({ children }) {
         { name: 'Startups',            href: '/dashboard/admin/startups',     icon: ic.startups     },
         { name: 'Investisseurs',       href: '/dashboard/admin/investors',    icon: ic.investors    },
         { name: 'Mentors',             href: '/dashboard/admin/mentors',      icon: ic.users        },
+        { name: 'Sessions',            href: '/dashboard/admin/sessions',     icon: ic.calendar     },
         { name: 'Reporting',           href: '/dashboard/admin/reporting',    icon: ic.reporting    },
       ],
       startup: [
